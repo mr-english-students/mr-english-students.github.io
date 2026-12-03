@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2a5c"><title>Mr. English's students</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f1f5fb;color:#14213d;min-height:100vh}
+header{background:linear-gradient(135deg,#0f2a5c,#1e6fd9 60%,#14b8a6);color:#fff;padding:22px 18px 70px;text-align:center}
+header img{width:64px;height:64px;border-radius:16px;box-shadow:0 4px 14px #0004}
+header h1{margin:8px 0 2px;font-size:22px;direction:ltr}header p{margin:0;opacity:.9;font-size:14px}
+main{max-width:640px;margin:-48px auto 30px;padding:0 14px}
+.card{background:#fff;border-radius:20px;box-shadow:0 8px 26px #0f2a5c22;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;border:0;padding:11px;border-radius:12px;background:#e8eef9;color:#0f2a5c;font-weight:700;font-size:15px}
+.tabs button.on{background:linear-gradient(135deg,#1e6fd9,#14b8a6);color:#fff}
+input{width:100%;padding:14px;font-size:19px;border:2px solid #d5dff0;border-radius:14px;outline:0}
+input:focus{border-color:#1e6fd9}
+#sug{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+#sug span{background:#eaf3ff;color:#1e4fa0;padding:6px 11px;border-radius:20px;font-size:14px}
+.res{margin-top:14px}.word{font-size:24px;font-weight:800;color:#0f2a5c}
+.t{padding:10px 12px;margin-top:8px;background:#f4f8ff;border-right:4px solid #14b8a6;border-radius:10px;font-size:18px}
+.en .t{direction:ltr;text-align:left;border-right:0;border-left:4px solid #14b8a6}
+.empty{color:#6b7a99;text-align:center;padding:22px 0}
+footer{text-align:center;font-size:12px;color:#6b7a99;padding:0 16px 24px}
+#st{font-size:12px;opacity:.9}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><h1>Mr. English's students</h1><p>قاموس إنجليزي ⇄ عربي بدون إنترنت</p><div id="st">جاري التحميل…</div></header>
+<main><div class="card">
+<div class="tabs"><button id="b1" class="on">إنجليزي ➜ عربي</button><button id="b2">عربي ➜ إنجليزي</button></div>
+<input id="q" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اكتب الكلمة هنا…">
+<div id="sug"></div><div class="res" id="res"><div class="empty">اكتب كلمة أو جملة قصيرة وهتظهر ترجمتها</div></div>
+</div></main>
+<footer>البيانات من Wiktionary (CC BY-SA) عبر kaikki.org ومن قاموس FreeDict.</footer>
+<script src="dict_en_ar.js"></script><script src="dict_ar_en.js"></script>
+<script>
+var dir='en',D={en:window.DICT_EN_AR,ar:window.DICT_AR_EN},K={};
+var DI=/[\u064B-\u065F\u0670\u0640]/g;
+function norm(s){s=s.trim().replace(/\s+/g,' ');return dir==='en'?s.toLowerCase():s.replace(DI,'').replace(/[أإآ]/g,'ا')}
+function keys(d){if(!K[d]){var m={};Object.keys(D[d]).forEach(function(k){var n=d==='en'?k:k.replace(/[أإآ]/g,'ا');if(!m[n])m[n]=k});K[d]={m:m,s:Object.keys(m).sort()}}return K[d]}
+function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function find(q){var x=keys(dir),n=norm(q);if(!n)return null;var k=x.m[n];if(!k&&dir==='en'){[n.replace(/(ing|ed|es|s)$/,''),n.replace(/ies$/,'y'),n.replace(/ied$/,'y')].some(function(c){return c!==n&&x.m[c]&&(k=x.m[c])})}
+ var sug=[];var lo=0,hi=x.s.length;while(lo<hi){var mid=(lo+hi)>>1;if(x.s[mid]<n)lo=mid+1;else hi=mid}
+ for(var i=lo;i<x.s.length&&sug.length<8&&x.s[i].indexOf(n)===0;i++)if(x.s[i]!==n)sug.push(x.s[i]);
+ return{k:k,sug:sug}}
+function show(){var q=document.getElementById('q').value,r=document.getElementById('res'),s=document.getElementById('sug');s.innerHTML='';
+ if(!q.trim()){r.innerHTML='<div class="empty">اكتب كلمة أو جملة قصيرة وهتظهر ترجمتها</div>';return}
+ var f=find(q);
+ if(f.k){var e=D[dir][f.k];r.className='res '+(dir==='en'?'ar':'en');r.innerHTML='<div class="word" style="direction:'+(dir==='en'?'ltr':'rtl')+'">'+esc(e.d)+'</div>'+e.t.map(function(t){return'<div class="t">'+esc(t)+'</div>'}).join('')}
+ else r.innerHTML='<div class="empty">مفيش نتيجة. جرّب كلمة تانية أو شوف الاقتراحات.</div>';
+ f.sug.forEach(function(w){var sp=document.createElement('span');sp.textContent=w;sp.onclick=function(){document.getElementById('q').value=w;show()};s.appendChild(sp)})}
+function setDir(d){dir=d;document.getElementById('b1').className=d==='en'?'on':'';document.getElementById('b2').className=d==='ar'?'on':'';var q=document.getElementById('q');q.value='';q.dir=d==='en'?'ltr':'rtl';q.placeholder=d==='en'?'Type an English word…':'اكتب كلمة عربي…';show()}
+document.getElementById('b1').onclick=function(){setDir('en')};document.getElementById('b2').onclick=function(){setDir('ar')};
+document.getElementById('q').addEventListener('input',show);
+var st=document.getElementById('st');
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(){st.textContent='جاهز، بيشتغل بدون إنترنت ✓'}).catch(function(){st.textContent=''})}else st.textContent='';
+setDir('en');if(location.hash.length>1){document.getElementById('q').value=decodeURIComponent(location.hash.slice(1));show()}
+</script></body></html>
