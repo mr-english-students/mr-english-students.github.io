@@ -31,10 +31,16 @@ footer{text-align:center;font-size:12px;color:#6b7a99;padding:0 16px 24px}
 <input id="q" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اكتب الكلمة هنا…">
 <div id="sug"></div><div class="res" id="res"><div class="empty">اكتب كلمة أو جملة قصيرة وهتظهر ترجمتها</div></div>
 </div></main>
-<footer>البيانات من Wiktionary (CC BY-SA) عبر kaikki.org ومن قاموس FreeDict.</footer>
-<script src="dict_en_ar.js"></script><script src="dict_ar_en.js"></script>
+<footer>البيانات من <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA 4.0) عن طريق <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a>، ومن قاموس <a href="https://freedict.org/" target="_blank" rel="noopener">FreeDict</a> (GPL-2.0-or-later). <a href="https://github.com/mr-english-students/mr-english-students.github.io/blob/main/ATTRIBUTION.md" target="_blank" rel="noopener">المصادر والتراخيص</a></footer>
+<script src="data/freedict_en_ar.js"></script><script src="data/wiktionary_en_ar.js"></script><script src="data/freedict_ar_en.js"></script><script src="data/wiktionary_ar_en.js"></script>
 <script>
-var dir='en',D={en:window.DICT_EN_AR,ar:window.DICT_AR_EN},K={};
+function mergeSources(fd,wk){var out={},k,e,j,p,a;
+for(k in fd){e=fd[k];a=[];for(j=0;j<e.t.length;j++)a[e.i?e.i[j]:j]=e.t[j];out[k]={d:e.d,t:a}}
+for(k in wk){e=wk[k];
+if(!out[k]){a=[];for(j=0;j<e.t.length;j++)a[e.i?e.i[j]:j]=e.t[j];out[k]={d:e.d,t:a}}
+else{a=out[k].t;for(j=0;j<e.t.length;j++){p=e.i?e.i[j]:a.length;a[p]=e.t[j]}}}
+return out}
+var dir='en',D={en:mergeSources(window.DICT_EN_AR_FREEDICT,window.DICT_EN_AR_WIKTIONARY),ar:mergeSources(window.DICT_AR_EN_FREEDICT,window.DICT_AR_EN_WIKTIONARY)},K={};
 var DI=/[\u064B-\u065F\u0670\u0640]/g;
 function norm(s){s=s.trim().replace(/\s+/g,' ');return dir==='en'?s.toLowerCase():s.replace(DI,'').replace(/[أإآ]/g,'ا')}
 function keys(d){if(!K[d]){var m={};Object.keys(D[d]).forEach(function(k){var n=d==='en'?k:k.replace(/[أإآ]/g,'ا');if(!m[n])m[n]=k});K[d]={m:m,s:Object.keys(m).sort()}}return K[d]}
